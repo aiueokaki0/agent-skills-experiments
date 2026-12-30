@@ -1,6 +1,8 @@
 # Click の必須可変長引数と省略可能な後続引数
 
-[上流の課題 #3928](https://github.com/pallets/click/issues/3928) を [固定したソース](https://github.com/pallets/click/tree/1ef22c0d2d94b7d52c0d17a80f09ee2e0a85e8f4) から履歴なしで配布した。A は独自スキル（6種）、B は追加なし、C は pstack。各 **100点**。[採点と利用量](results.csv)
+[上流の課題 #3928](https://github.com/pallets/click/issues/3928) を [固定したソース](https://github.com/pallets/click/tree/1ef22c0d2d94b7d52c0d17a80f09ee2e0a85e8f4) から履歴なしで配布した。A は新スキル（6種）、B は追加なし、C は pstack。各 **100点**。[採点と利用量](results.csv)
+
+「新スキル（6種）」は、poteto本人の公開投稿や添付画像から内容を推測し、この比較用に実装した非公式のスキル群。名称はこの実験で付けたもの。課題に応じて6種のうち一部を使用した。[出典の投稿](https://x.com/poteto/status/2137749795133354178)
 
 ## 実験で定めた期待動作
 
