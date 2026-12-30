@@ -1,14 +1,14 @@
-# Click で単位を省くと都市名が読み取れない不具合を直す
+# Click の引数処理の修正
 
 Python のコマンドライン用ライブラリ Click で、単位を省いて `paris monday` と入力すると、都市名がないと判定された。3条件ともこの不具合を直し、既存の試験で新たな失敗はなかった。
 
-[上流の課題 #3928](https://github.com/pallets/click/issues/3928) を [固定したソース](https://github.com/pallets/click/tree/1ef22c0d2d94b7d52c0d17a80f09ee2e0a85e8f4) から履歴なしで配布した。A は新スキル（6種）、B は追加スキルなし、C は pstack。各 **100点**。[採点と利用量](results.csv)
+[上流の課題 #3928](https://github.com/pallets/click/issues/3928) を [固定したソース](https://github.com/pallets/click/tree/1ef22c0d2d94b7d52c0d17a80f09ee2e0a85e8f4) から履歴なしで配布した。A は新スキル（6種）、B は追加スキルなし、C は pstack。各 100点。[採点と利用量](results.csv)
 
-Codex に追加する開発手順を変え、各条件で1回ずつ試した。[3条件の違い](../README.md#比較した3条件)
+Codex の[開発スキル3条件](../README.md#比較した3条件)で各1試行を実施した。
 
 「新スキル（6種）」は、poteto本人の公開投稿や添付画像から内容を推測し、この比較用に実装した非公式のスキル群。名称はこの実験で付けたもの。課題に応じて6種のうち一部を使用した。[出典の投稿](https://x.com/poteto/status/2137749795133354178)
 
-## 実験で定めた期待動作
+## 期待動作と採点
 
 都市名を1語以上、その後に任意の単位と必須の曜日を受ける。曜日と単位の順を逆にしても、入力が paris monday なら都市 paris、曜日 monday、単位は既定値 K とする。元の実装はどちらの順でも終了値2だった。これは実験で決めた解釈で、上流での採用を意味しない。
 
