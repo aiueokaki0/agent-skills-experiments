@@ -1,0 +1,5 @@
+{
+  "a": {"name": "青葉", "capacity": 4, "equipment": "2階 ・ ホワイトボード"},
+  "b": {"name": "水音", "capacity": 8, "equipment": "2階 ・ モニター、Web会議"},
+  "c": {"name": "日向", "capacity": 12, "equipment": "3階 ・ プロジェクター、Web会議"}
+}

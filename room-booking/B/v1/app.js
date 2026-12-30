@@ -1,0 +1,250 @@
+(function () {
+  'use strict';
+  function el(id) { return document.getElementById(id); }
+  function node(tag, text, cls) {
+    var n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function pad(n) { return ('0' + n).slice(-2); }
+  function time(n) { return pad(Math.floor(n / 60)) + ':' + pad(n % 60); }
+  function range(b) { return time(b.start) + '–' + time(b.end); }
+  function option(id, text, value) { el(id).add(new Option(text, value)); }
+  var suggestion, state, mine = false, selected, sequence = 0, saving = false, device;
+  var day = el('day'), modal = el('modal'), content = el('content');
+  try {
+    device = localStorage.getItem('roomDevice');
+    if (!device) {
+      var bytes = crypto.getRandomValues(new Uint8Array(32));
+      device = Array.prototype.map.call(bytes, function (b) {
+        return ('0' + b.toString(16)).slice(-2);
+      }).join('');
+      localStorage.setItem('roomDevice', device);
+    }
+  } catch (err) {
+    el('notice').textContent = 'このサイトでブラウザの保存機能を有効にしてください。';
+    return;
+  }
+  function api(path, data) {
+    var opts = {headers: {'X-Device': device}};
+    if (data) {
+      opts.method = 'POST';
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(data);
+    }
+    return fetch(path, opts).then(function (r) {
+      return r.json().then(function (result) {
+        if (!r.ok) throw new Error(result.error);
+        return result;
+      });
+    });
+  }
+  function room(id) {
+    return state.rooms.filter(function (r) { return r.id === id; })[0] ||
+      {name:'登録終了', capacity:0};
+  }
+  function future(d, t) {
+    return d > state.today || (d === state.today && t > state.minute);
+  }
+  function reset() {
+    el('feature').value = el('count').value = el('from').value = '';
+    el('duration').value = '60';
+    el('duration').disabled = true;
+  }
+  function load(message) {
+    var current = ++sequence;
+    el('notice').textContent = message || '';
+    el('add').disabled = true;
+    content.textContent = '';
+    el('summary').textContent = '読み込み中…';
+    el('hint').textContent = '';
+    el('tools').hidden = mine;
+    el('board').setAttribute('aria-pressed', String(!mine));
+    el('mine').setAttribute('aria-pressed', String(mine));
+    el('heading').textContent = mine ? '自分の予約' : '会議室予約';
+    api('/api?day=' + (mine ? 'mine' : day.value)).then(function (s) {
+      if (sequence !== current) return;
+      state = s;
+      if (!day.value) day.value = s.today;
+      var feature = el('feature').value, seen = [];
+      el('feature').options.length = 1;
+      el('room').options.length = 0;
+      s.rooms.forEach(function (r) {
+        option('room', r.floor + ' ' + r.name + '（' + r.capacity + '名）', r.id);
+        r.equipment.forEach(function (e) {
+          if (seen.indexOf(e) < 0) { option('feature', e, e); seen.push(e); }
+        });
+      });
+      el('feature').value = feature;
+      el('add').disabled = false;
+      render();
+    }).catch(function () {
+      if (sequence !== current) return;
+      el('summary').textContent = '読み込めませんでした。更新してください。';
+    });
+  }
+  function render() {
+    if (!state || el('add').disabled) return;
+    content.textContent = '';
+    suggestion = null;
+    if (mine) {
+      el('summary').textContent = '進行中・今後の予約　' + state.bookings.length + '件';
+      state.bookings.forEach(function (b) {
+        var button = node('button', b.day + '　' + range(b) + '　' + room(b.room).name, 'booking');
+        button.appendChild(node('span', b.title + '　' + b.name + ' ・ ' + b.people + '名'));
+        button.onclick = function () { openForm(b); };
+        content.appendChild(button);
+      });
+      if (!state.bookings.length) content.appendChild(node('p', '予約はありません。', 'empty'));
+      el('hint').textContent = 'このブラウザで予約した分を表示します。開始前の予約を選ぶと変更・取消ができます。';
+      return;
+    }
+    el('weekday').textContent = '日月火水木金土'[new Date(day.value).getUTCDay()] + '曜';
+    var filter = el('from').value !== '', start = Number(el('from').value);
+    var end = start + Number(el('duration').value), feature = el('feature').value;
+    var scroll = node('div', undefined, 'scroll'), table = node('table');
+    var row = table.createTHead().insertRow();
+    row.appendChild(node('th', '会議室 / 定員'));
+    for (var h = 8; h < 20; h++) {
+      var th = node('th', time(h * 60));
+      th.colSpan = 2;
+      row.appendChild(th);
+    }
+    var body = table.createTBody(), count = 0;
+    state.rooms.forEach(function (r) {
+      if (r.capacity < Number(el('count').value) || (feature && r.equipment.indexOf(feature) < 0)) return;
+      var list = state.bookings.filter(function (b) { return b.room === r.id; });
+      if (filter && (end > 1200 || !future(day.value, start) ||
+          list.some(function (b) { return b.start < end && b.end > start; }))) return;
+      count++;
+      var tr = body.insertRow(), label = node('th');
+      label.appendChild(node('strong', r.name));
+      label.appendChild(document.createTextNode(r.floor + ' ・ ' + r.capacity + '名'));
+      label.appendChild(node('span', r.equipment.join(' / ')));
+      tr.appendChild(label);
+      for (var t = 480; t < 1200;) {
+        var booking = list.filter(function (b) { return b.start === t; })[0];
+        var chosen = filter && t === start;
+        var until = booking ? booking.end : chosen ? end : t + 30;
+        if (!booking && future(day.value, t) && (!filter || chosen) &&
+            (!suggestion || suggestion.start > t)) {
+          suggestion = {room:r.id, start:t, end:until};
+        }
+        var cell = tr.insertCell();
+        cell.colSpan = (until - t) / 30;
+        if (booking || future(day.value, t)) {
+          var btn = node('button', booking ? booking.title : '＋',
+            booking ? (booking.mine ? 'own' : 'busy') : (chosen ? 'free chosen' : 'free'));
+          btn.title = r.name + ' ' + time(t) + '–' + time(until) +
+            (booking ? ' ' + booking.title + ' / ' + booking.name : ' 予約する');
+          btn.setAttribute('aria-label', btn.title);
+          btn.onclick = openForm.bind(null, booking, r.id, t, until);
+          cell.appendChild(btn);
+        } else cell.className = 'past';
+        t = until;
+      }
+    });
+    el('summary').textContent = '会議室　' + count + ' / ' + state.rooms.length + '室';
+    if (!count) {
+      content.appendChild(node('p', '条件に合う会議室がありません。日付や時間、人数を変更してください。', 'empty'));
+      return;
+    }
+    scroll.appendChild(table);
+    content.appendChild(scroll);
+    scroll.scrollLeft = Math.max(0, ((filter ? start : day.value === state.today ? state.minute : 480) - 510)
+      / 720 * (table.offsetWidth - labelWidth(table)));
+    el('hint').textContent = '空き枠を選んで予約できます。緑は自分の予約、青は他の予約、斜線は受付終了です。横にスクロールして時間を確認できます。';
+  }
+  function labelWidth(table) { return table.rows[0].cells[0].offsetWidth; }
+  function updateEnd() {
+    var old = Number(el('end').value), first = Number(el('start').value) + 30;
+    el('end').options.length = 0;
+    for (var t = first; t <= 1200; t += 30) option('end', time(t), t);
+    el('end').value = String(Math.max(first, old));
+  }
+  function capacity() { el('people').max = room(el('room').value).capacity; }
+  function openForm(b, id, start, end) {
+    selected = b;
+    var editable = !b || (b.mine && future(b.day, b.start));
+    var d = mine ? state.today : day.value;
+    if (!b && !id) {
+      if (d < state.today) d = state.today;
+      start = !mine && el('from').value ? Number(el('from').value) : 480;
+      if (!future(d, start)) start = Math.ceil((state.minute + 1) / 30) * 30;
+      if (start >= 1200) { d = shift(d, 1); start = 480; }
+      end = Math.min(1200, start + (!mine && el('from').value ? Number(el('duration').value) : 30));
+      var candidates = state.rooms.filter(function (r) {
+        return mine || (r.capacity >= Number(el('count').value) &&
+          (!el('feature').value || r.equipment.indexOf(el('feature').value) >= 0));
+      });
+      id = (candidates[0] || state.rooms[0]).id;
+    }
+    el('fields').disabled = !editable;
+    el('save').hidden = !editable;
+    el('cancel').hidden = !b || !editable;
+    el('caption').textContent = !b ? '新しい予約' : editable ? '予約の変更' : '予約の詳細';
+    el('save').textContent = b ? '変更を保存' : '予約を確定';
+    el('policy').textContent = editable ? '予約内容は全員に表示されます。変更・取消はこのブラウザで開始前まで可能です。' : '予約者が予約したブラウザで開始前まで変更・取消できます。';
+    el('error').textContent = '';
+    el('date').min = state.today;
+    el('date').value = b ? b.day : d;
+    el('room').value = b ? b.room : id;
+    el('start').value = String(b ? b.start : start);
+    updateEnd();
+    el('end').value = String(b ? b.end : end);
+    el('name').value = b ? b.name : '';
+    el('title').value = b ? b.title : '';
+    el('people').value = b ? b.people : (!mine && el('count').value || 1);
+    capacity();
+    modal.showModal();
+  }
+  function save(cancel) {
+    if (saving) return;
+    var data = {action:cancel ? 'cancel' : selected ? 'edit' : 'add', day:el('date').value};
+    if (selected) { data.id = selected.id; data.version = selected.version; }
+    ['start','end','people'].forEach(function (k) { data[k] = Number(el(k).value); });
+    ['name','title','room'].forEach(function (k) { data[k] = el(k).value; });
+    saving = el('save').disabled = el('cancel').disabled = el('close').disabled = true;
+    api('/api', data).then(function () {
+      modal.close();
+      if (!cancel) day.value = data.day;
+      reset();
+      load(cancel ? '予約を取り消しました。' : selected ? '予約を変更しました。' : '予約しました。');
+    }).catch(function (e) {
+      el('error').textContent = e instanceof TypeError ? '通信に失敗しました。予約表を更新して確認してください。' : e.message;
+    }).then(function () {
+      saving = el('save').disabled = el('cancel').disabled = el('close').disabled = false;
+    });
+  }
+  function shift(d, n) {
+    var date = new Date(d);
+    date.setUTCDate(date.getUTCDate() + n);
+    return date.toISOString().slice(0, 10);
+  }
+  for (var t = 480; t < 1200; t += 30) {
+    option('start', time(t), t);
+    option('from', time(t), t);
+  }
+  el('prev').onclick = function () { if (day.value) { day.value = shift(day.value,-1); load(); } };
+  el('next').onclick = function () { if (day.value) { day.value = shift(day.value,1); load(); } };
+  el('today').onclick = function () { day.value = ''; load(); };
+  day.onchange = function () { load(); };
+  el('reload').onclick = function () { load(); };
+  el('mine').onclick = function () { mine = true; load(); };
+  el('board').onclick = function () { mine = false; load(); };
+  el('reset').onclick = function () { reset(); render(); };
+  el('feature').onchange = el('duration').onchange = el('count').oninput = render;
+  el('from').onchange = function () { el('duration').disabled = !this.value; render(); };
+  el('add').onclick = function () {
+    if (suggestion) openForm(null, suggestion.room, suggestion.start, suggestion.end);
+    else openForm();
+  };
+  el('room').onchange = capacity;
+  el('start').onchange = updateEnd;
+  el('close').onclick = function () { modal.close(); };
+  modal.oncancel = function (e) { if (saving) e.preventDefault(); };
+  el('form').onsubmit = function (e) { e.preventDefault(); save(false); };
+  el('cancel').onclick = function () { if (confirm('この予約を取り消しますか？')) save(true); };
+  load();
+}());

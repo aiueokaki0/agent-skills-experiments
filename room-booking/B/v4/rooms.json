@@ -1,0 +1,7 @@
+[
+  {"id":"a","name":"青葉","floor":"2F","capacity":4,"equipment":["モニター"]},
+  {"id":"b","name":"若竹","floor":"2F","capacity":6,"equipment":["ホワイトボード","Web会議"]},
+  {"id":"c","name":"朝凪","floor":"3F","capacity":8,"equipment":["モニター","Web会議"]},
+  {"id":"d","name":"木漏れ日","floor":"3F","capacity":12,"equipment":["モニター","ホワイトボード","Web会議"]},
+  {"id":"e","name":"大空","floor":"4F","capacity":20,"equipment":["プロジェクター","ホワイトボード"]}
+]

@@ -1,0 +1,73 @@
+:root{--ink:#172f38;--green:#006457;--mute:#546b73;--line:#d9e3e4;--paper:#f3f6f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(1024px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap,nav,.actions,.checks,.line,.title,.tags{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .wrap{min-height:74px;gap:32px}
+a,summary{color:var(--green);text-decoration:none;font-weight:650;cursor:pointer}
+a:hover,summary:hover{text-decoration:underline}
+.brand{font-size:23px;letter-spacing:-.8px;color:var(--ink);display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand i{width:29px;height:29px;border:7px solid var(--green);border-right-color:#efaa58;border-radius:8px 8px 8px 0;transform:rotate(-8deg)}
+nav a{color:var(--mute);padding:24px 6px 20px;border-bottom:4px solid transparent}
+nav .selected{color:var(--green);border-color:var(--green)}
+main.wrap{padding:32px 0 16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,3vw,30px);letter-spacing:.02em}
+h2{font-size:21px}
+h3{margin-bottom:8px}
+p,small,footer{color:var(--mute);font-size:14px}
+p{margin:4px 0 8px}
+footer{padding:10px 0 36px}
+.line{justify-content:space-between}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 3px 6px #123b4205}
+.fields{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr auto;align-items:end;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px;min-width:0}
+input,select,button,.button,.minor{font:inherit;border-radius:9px;padding:10px 13px;line-height:1.5;min-height:46px;min-width:0}
+input,select{width:100%;font-size:16px;color:var(--ink);background:white;border:1px solid #adbec1}
+input[type=checkbox]{width:18px;min-height:18px;margin:0;accent-color:var(--green)}
+button,.button,.minor{display:inline-flex;align-items:center;justify-content:center;font-weight:650;cursor:pointer;background:var(--green);color:white;border:1px solid transparent;padding-inline:22px}
+.minor{color:var(--green);background:white;border-color:#b8cecb;padding:7px 13px;min-height:38px;font-size:14px}
+button:hover,.button:hover,.minor:hover{filter:brightness(.92);text-decoration:none}
+:focus-visible{outline:3px solid #c97d20;outline-offset:3px}
+.checks{margin-top:18px;gap:12px 22px}
+.check{display:flex;align-items:center;gap:7px;cursor:pointer}
+form.panel>.checks .check:last-child{margin-left:auto}
+.result{margin:32px 0 10px}
+.actions{gap:10px}
+.legend small i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.title,.tags{gap:9px}
+em,strong{font-size:13px;font-style:normal;border-radius:6px;background:#eff3f5;padding:3px 9px}
+.ok{color:#006457;background:#dcf5eb}
+.off{background:#fff0d9;color:#8a4d0a}
+.timeline{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:16px 0}
+.timeline section{display:flex;gap:1px}
+.timeline i{width:25%;height:18px;border-bottom:3px solid transparent}
+.timeline small{font-size:12px}
+.free{background:#a1e1cf}
+.busy{background:#52677b}
+.past{background:#dde3e6}
+.timeline .focus{border-color:#b44a00}
+ul{list-style:none;padding:0;margin:12px 0 0}
+li{padding:8px 0;border-top:1px solid var(--line)}
+.narrow{max-width:720px;margin:auto}
+.stack{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.stack .fields{grid-template-columns:1.5fr 1fr 1fr .8fr}
+.stack .checks{margin:0}
+summary+.stack{margin-top:20px}
+.red{color:#a53328}
+.danger{background:#a53328}
+.notice{background:#e2f3ed;color:#154c44;border-radius:8px;padding:12px}
+@media(max-width:820px){
+header .wrap{gap:0 12px;padding-top:12px}nav{width:100%;order:3;justify-content:space-between;gap:4px}nav a{padding:12px 0 10px;font-size:14px}
+.fields,.stack .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields button{grid-column:1/-1}
+form.panel>.checks .check:last-child{margin-left:0}
+.panel{padding:16px}.line{gap:10px}main.wrap{padding-top:20px}
+article .button,article .minor{width:100%}.timeline{gap:2px}
+}
+@media(max-width:420px){
+.fields,.stack .fields{gap:10px 6px}
+input,select{padding-inline:5px;font-size:15px}
+.legend small{font-size:12px}.checks{gap:12px}
+}
