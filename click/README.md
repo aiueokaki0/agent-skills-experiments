@@ -2,6 +2,8 @@
 
 Python のコマンドライン用ライブラリ Click で、単位を省いて `paris monday` と入力すると、都市名がないと判定された。3条件ともこの不具合を直し、既存の試験で新たな失敗はなかった。
 
+全3条件の実装と独立採点には、Codex のモデル `gpt-6.3-astra`、推論強度（effort）`medium` を使用した。この設定は自動テスト自体には適用されない。
+
 [上流の課題 #3928](https://github.com/pallets/click/issues/3928) を [固定したソース](https://github.com/pallets/click/tree/1ef22c0d2d94b7d52c0d17a80f09ee2e0a85e8f4) から履歴なしで配布した。A は新スキル（6種）、B は追加スキルなし、C は pstack。各 100点。[採点と利用量](results.csv)
 
 Codex の[開発スキル3条件](../README.md#比較した3条件)で各1試行を実施した。
