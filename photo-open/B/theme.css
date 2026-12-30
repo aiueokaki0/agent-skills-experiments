@@ -1,0 +1,34 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f5f5ef;color:#173c35;font:16px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main{max-width:1120px;margin:auto;padding:24px}
+header,.actions,.bar,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header span,.hint,small,figcaption{font-size:.86rem;color:#48655e}
+section{margin-bottom:32px}
+.intro,.guide,article{background:white;border:1px solid #dbe2dc;padding:clamp(18px,4vw,42px);border-radius:20px}
+.intro{background:linear-gradient(116deg,#e2f2e9,#fff9e8)}
+small{font-weight:700;letter-spacing:.09em}
+h1{font-size:clamp(1.65rem,4vw,2.8rem);margin:.3em 0;line-height:1.35}
+h2{margin:.4em 0;font-size:1.35rem}
+button,select{background:white;color:#164c43;border:1px solid #a3bcb4;border-radius:10px;padding:10px 15px;font:inherit;cursor:pointer}
+.primary{background:#12614f;color:white;border-color:#12614f;font-weight:bold}
+button:hover:enabled{box-shadow:0 0 0 3px #81b9a7}
+button:disabled{opacity:.52;cursor:default}
+progress{width:100%;accent-color:#13745a}
+pre,code{display:block;white-space:pre-wrap;max-height:220px;overflow:auto;background:#f1f4ef;padding:12px}
+article{padding:20px;margin:16px 0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+figure{margin:0;border:2px solid #e7ede8;padding:10px;border-radius:14px}
+figure:has(:checked){border-color:#b66a2a;background:#fff3df}
+.thumb{width:100%;display:block;background:#eff2ef;padding:0;border:0;overflow:hidden}
+.thumb img{display:block;width:100%;height:190px;object-fit:contain}
+figcaption{margin:8px 0;white-space:pre-wrap}
+label{display:block;cursor:pointer;font-weight:bold}
+input{accent-color:#a7551d;width:18px;height:18px;vertical-align:middle}
+nav{justify-content:center;margin:18px}
+.bar{position:sticky;bottom:10px;background:#163e36;color:white;padding:14px 20px;border-radius:14px;box-shadow:0 6px 22px #19322d24}
+.bar button{background:#c9f3df;color:#163e36}
+dialog{width:min(96vw,1200px);border:0;border-radius:12px}
+dialog::backdrop{background:#091913d9}
+dialog img{display:block;width:100%;height:70vh;object-fit:contain}
